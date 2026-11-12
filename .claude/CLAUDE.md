@@ -1,0 +1,37 @@
+# Working on <PROJECT>
+
+## Issues and branches
+
+Before filing an issue or moving one between milestones, read the rules in
+`docs/repo_rules.md` ("Issue Types", "Waves", "Branching"). Never edit that
+file. It also defines the branch names and the only labels that may exist.
+
+## Running the app to check a change
+
+<!-- FILL: the one command that deploys/starts the real thing, how to tell it
+came up, and the trap that silently breaks it. If a change is only ever
+checked with tests, delete this section. -->
+
+## Tests
+
+<!-- FILL: the commands, one per line, with a word on what each covers and
+anything they need (env file, a running database, a built container). -->
+
+## Conventions
+
+- Comments explain only the non-obvious why — a decision or a trap — at the
+  density of the surrounding file. Nothing that restates the line beneath it.
+- Every `docs/*.md` is one or two paragraphs of how the system stands now.
+  No history, rationale, status tables or decision logs; git history holds
+  those. Update a doc's description in place rather than appending sections.
+
+<!-- CODEGRAPH_START -->
+## CodeGraph
+
+In repositories indexed by CodeGraph (a `.codegraph/` directory exists at the repo root), reach for it BEFORE grep/find or reading files when you need to understand or locate code:
+
+- **MCP tool** (when available): `codegraph_explore` answers most code questions in one call — the relevant symbols' verbatim source plus the call paths between them, including dynamic-dispatch hops grep can't follow. Name a file or symbol in the query to read its current line-numbered source. If it's listed but deferred, load it by name via tool search.
+- **Shell** (always works): `codegraph explore "<symbol names or question>"` prints the same output.
+
+If there is no `.codegraph/` directory, skip CodeGraph entirely — indexing is the user's decision.
+<!-- CODEGRAPH_END -->
