@@ -34,3 +34,6 @@ Optional Label families to choose from:
 - `ui:*`, for complex, multi-facet front-end work
 - `bl:*`, for complex ,multi-facet back-end business logic work
 - `pipeline:*`, for data work
+
+# PRs/MRs
+Only the maintainer merges PRs. Provide a link to the PR
