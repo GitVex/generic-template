@@ -6,6 +6,10 @@ Before filing an issue or moving one between milestones, read the rules in
 `docs/repo_rules.md` ("Issue Types", "Waves", "Branching"). Never edit that
 file. It also defines the branch names and the only labels that may exist.
 
+`docs/network.html` is the roadmap as a transit map: one station per issue, one
+track per dependency. The `network` skill draws and refreshes it; refresh it
+when a wave closes, since a stale dependency map is worse than none.
+
 ## Running the app to check a change
 
 <!-- FILL: the one command that deploys/starts the real thing, how to tell it

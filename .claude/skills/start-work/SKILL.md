@@ -1,6 +1,6 @@
 ---
 name: start-work
-description: Start implementing a refined Recipeat GitHub issue - branch, plan against its acceptance criteria, build, check in the container. Use when the user says to start or pick up work on an issue number.
+description: Start implementing a refined GitHub issue - branch, plan against its acceptance criteria, build, check in the container. Use when the user says to start or pick up work on an issue number.
 argument-hint: <issue number>
 disable-model-invocation: false
 ---
@@ -12,7 +12,7 @@ disable-model-invocation: false
    (not `--comments`, which without a terminal prints the comments and
    drops the body). Comments can change the scope: treat a later comment
    from the maintainer as overriding the body. Then its parent and
-   sub-issues (`gh api graphql -f query='query{repository(owner:"GitVex",name:"Recipeat"){issue(number:$ARGUMENTS){parent{number title} subIssues(first:50){nodes{number title state}}}}}'`),
+   sub-issues (`gh api graphql -F owner="{owner}" -F name="{repo}" -f query='query($owner:String!,$name:String!){repository(owner:$owner,name:$name){issue(number:$ARGUMENTS){parent{number title} subIssues(first:50){nodes{number title state}}}}}'`),
    everything it links, the `docs/planning.md` sections it touches, and the
    rules in `docs/repo_rules.md` ("Issue Types", "Waves") the gate below
    checks against.

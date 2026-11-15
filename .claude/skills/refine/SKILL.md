@@ -1,6 +1,6 @@
 ---
 name: refine
-description: Refine a GitHub issue into Recipeat's issue shape (title prefix, template sections, labels, milestone per the Waves rules). Use when the user gives an issue number and asks to refine, flesh out or tidy it.
+description: Refine a GitHub issue into this repo's issue shape (title prefix, template sections, labels, milestone per the Waves rules). Use when the user gives an issue number and asks to refine, flesh out or tidy it.
 argument-hint: <issue number>
 ---
 
@@ -13,7 +13,7 @@ Ask the user at least 4 questions about the plan issue
    - `.github/ISSUE_TEMPLATE/work.md` for the body shape.
    - `gh issue view $ARGUMENTS --comments --json title,body,labels,milestone,comments`
    - Parent and sub-issues:
-     `gh api graphql -f query='query{repository(owner:"GitVex",name:"Recipeat"){issue(number:$ARGUMENTS){parent{number title milestone{title}} subIssues(first:50){nodes{number title}}}}}'`
+     `gh api graphql -F owner="{owner}" -F name="{repo}" -f query='query($owner:String!,$name:String!){repository(owner:$owner,name:$name){issue(number:$ARGUMENTS){parent{number title milestone{title}} subIssues(first:50){nodes{number title}}}}}'`
    - The code it touches, enough to write real Pointers and to know what
      already exists. Don't propose what is already built.
 
@@ -29,6 +29,12 @@ Ask the user at least 4 questions about the plan issue
    - Keep the author's decisions and wording where they're fine. Mark
      anything you inferred rather than read, and don't invent decisions:
      an unsettled choice goes under Open questions.
+   - End with a `## Related` section where the issue touches existing work:
+     at most two `#N: why it matters here` lines, each naming what the other
+     issue settled or what this one needs from it. Two, not a survey — these
+     are what the issue network draws its tracks from, and a station is built
+     on at most two others. If more than two look relevant, the extra ones
+     belong in Context as prose, not here.
    - Labels: per "Issue Labels" in `docs/repo_rules.md` — the required ones
      plus family labels already on the repo; never create one that isn't
      defined there. `needs migration` if it adds a migration file. `bug` for

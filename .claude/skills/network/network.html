@@ -1,0 +1,554 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Issue Network</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* Layout: a transit map of the roadmap - map panel left, inspector right, stacking to one column on a phone. */
+:root {
+  --bg: #f4f2f7;
+  --panel: #ffffff;
+  --ink: #1a1725;
+  --ink-soft: #5d5570;
+  --ink-faint: #8b839c;
+  --rule: #ddd8e6;
+  --accent: #6d3fd1;
+  --accent-soft: #ede6fb;
+  --copper: #a4571f;
+  --copper-soft: #fbeee1;
+  --line-1: #6d3fd1;
+  --line-2: #157f6b;
+  --line-3: #b0601f;
+  --line-4: #2b62c4;
+  --line-5: #a8365f;
+  --grid: #e6e1ef;
+  --font-display: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --font-body: "Inter", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #131019;
+    --panel: #1c1824;
+    --ink: #f0ecf7;
+    --ink-soft: #a79dba;
+    --ink-faint: #746b85;
+    --rule: #2e2839;
+    --accent: #a885f5;
+    --accent-soft: #291f40;
+    --copper: #e0a36a;
+    --copper-soft: #33241a;
+    --line-1: #a885f5;
+    --line-2: #3fc0a3;
+    --line-3: #e0a36a;
+    --line-4: #6a9bf0;
+    --line-5: #ef7fa4;
+    --grid: #241f2e;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #131019;
+  --panel: #1c1824;
+  --ink: #f0ecf7;
+  --ink-soft: #a79dba;
+  --ink-faint: #746b85;
+  --rule: #2e2839;
+  --accent: #a885f5;
+  --accent-soft: #291f40;
+  --copper: #e0a36a;
+  --copper-soft: #33241a;
+  --line-1: #a885f5;
+  --line-2: #3fc0a3;
+  --line-3: #e0a36a;
+  --line-4: #6a9bf0;
+  --line-5: #ef7fa4;
+  --grid: #241f2e;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+.wrap {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 32px 48px;
+}
+
+/* ---- header ---- */
+header { border-bottom: 1px solid var(--rule); padding-bottom: 20px; margin-bottom: 24px; }
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  margin: 0 0 10px;
+}
+h1 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(28px, 6vw, 42px);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  margin: 0 0 10px;
+  text-wrap: balance;
+}
+.sub { margin: 0; color: var(--ink-soft); max-width: 62ch; }
+
+.stats { display: flex; flex-wrap: wrap; gap: 8px 28px; margin-top: 18px; }
+.stat { display: flex; flex-direction: column; gap: 1px; }
+.stat b {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
+.stat span {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+/* ---- legend ---- */
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0 0 14px; align-items: center; }
+.key { display: inline-flex; align-items: center; gap: 7px; font-size: 12.5px; color: var(--ink-soft); }
+.dot { width: 13px; height: 13px; border-radius: 50%; flex: none; }
+.dot.shipped { background: var(--line-1); }
+.dot.review { background: var(--copper); }
+.dot.next { background: var(--panel); border: 3px solid var(--copper); }
+.dot.planned { background: var(--panel); border: 2px solid var(--ink-faint); }
+.dot.last { background: var(--panel); border: 2px dashed var(--ink-faint); }
+
+/* ---- board ---- */
+.board { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 20px; align-items: start; }
+@media (max-width: 900px) { .board { grid-template-columns: minmax(0, 1fr); } }
+
+.mapcard {
+  background: var(--panel);
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  padding: 4px;
+  min-width: 0;
+}
+.scroller { overflow-x: auto; border-radius: 7px; }
+svg.map { display: block; width: 100%; height: auto; }
+.hint {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--ink-faint);
+  padding: 6px 10px 4px;
+  letter-spacing: 0.04em;
+}
+
+/* svg bits */
+.edge { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.node-g { cursor: pointer; }
+.node-g:focus { outline: none; }
+.node-g:focus-visible .halo, .node-g.sel .halo { opacity: 1; }
+.halo { opacity: 0; fill: none; stroke: var(--accent); stroke-width: 2.5; }
+.node-g:hover .ring { stroke-width: 4.5; }
+.n-label {
+  font-family: var(--font-body);
+  font-size: 11.5px;
+  font-weight: 600;
+  fill: var(--ink);
+  text-anchor: middle;
+}
+.n-num {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  fill: var(--ink-faint);
+  text-anchor: middle;
+  letter-spacing: 0.02em;
+}
+.lane-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pulse { animation: pulse 2.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+  @keyframes pulse { 0%, 100% { opacity: 0.45; r: 16; } 50% { opacity: 0; r: 23; } }
+}
+
+/* ---- inspector ---- */
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  padding: 18px;
+  position: sticky;
+  top: calc(env(safe-area-inset-top, 0px) + 12px);
+}
+@media (max-width: 900px) { .panel { position: static; } }
+.p-status {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  border-radius: 4px;
+  margin-bottom: 10px;
+}
+.p-status[data-s="shipped"] { background: var(--accent-soft); color: var(--accent); }
+.p-status[data-s="review"] { background: var(--copper-soft); color: var(--copper); }
+.p-status[data-s="next"] { background: var(--copper-soft); color: var(--copper); }
+.p-status[data-s="planned"] { background: var(--grid); color: var(--ink-soft); }
+.p-status[data-s="last"] { background: var(--grid); color: var(--ink-soft); }
+.panel h2 {
+  font-family: var(--font-display);
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.15;
+  margin: 0 0 4px;
+  text-wrap: balance;
+}
+.p-ref { font-family: var(--font-mono); font-size: 12px; color: var(--ink-faint); margin: 0 0 12px; }
+.panel p.body { margin: 0 0 14px; font-size: 14px; color: var(--ink-soft); }
+.panel code { font-family: var(--font-mono); font-size: 0.88em; }
+.p-row { border-top: 1px solid var(--rule); padding-top: 10px; margin-top: 10px; }
+.p-row h3 {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  margin: 0 0 6px;
+}
+.chips { display: flex; flex-wrap: wrap; gap: 5px; }
+.chip {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  padding: 2px 7px;
+  border-radius: 4px;
+  border: 1px solid var(--rule);
+  background: none;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+.chip:hover { border-color: var(--accent); color: var(--accent); }
+.p-link {
+  display: inline-block;
+  margin-top: 14px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent);
+  text-decoration: none;
+  border-bottom: 1.5px solid currentColor;
+  padding-bottom: 1px;
+}
+
+/* ---- order list ---- */
+.order { margin-top: 32px; border-top: 1px solid var(--rule); padding-top: 22px; }
+.order h2 {
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 700;
+  margin: 0 0 4px;
+  letter-spacing: -0.01em;
+}
+.order > p { margin: 0 0 16px; color: var(--ink-soft); font-size: 14px; max-width: 64ch; }
+ol.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 1px; background: var(--rule); border: 1px solid var(--rule); border-radius: 8px; overflow: hidden; }
+ol.steps li { background: var(--panel); padding: 11px 14px; display: grid; grid-template-columns: 26px 1fr auto; gap: 12px; align-items: baseline; }
+ol.steps .idx { font-family: var(--font-mono); font-size: 12px; font-weight: 700; color: var(--copper); }
+ol.steps .what { min-width: 0; }
+ol.steps .what b { font-weight: 600; }
+ol.steps .what span { display: block; font-size: 13px; color: var(--ink-soft); }
+ol.steps .size {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  white-space: nowrap;
+}
+@media (max-width: 560px) {
+  ol.steps li { grid-template-columns: 22px 1fr; }
+  ol.steps .size { grid-column: 2; }
+}
+
+footer { margin-top: 30px; border-top: 1px solid var(--rule); padding-top: 14px; color: var(--ink-faint); font-size: 12.5px; }
+footer code { font-family: var(--font-mono); font-size: 11.5px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <p class="eyebrow" id="eyebrow"></p>
+    <h1 id="title"></h1>
+    <p class="sub" id="sub"></p>
+    <div class="stats" id="stats"></div>
+  </header>
+
+  <div class="legend">
+    <span class="key"><span class="dot shipped"></span>Built &amp; merged</span>
+    <span class="key"><span class="dot review"></span>Built, in review</span>
+    <span class="key"><span class="dot next"></span>Next up</span>
+    <span class="key"><span class="dot planned"></span>Surveyed</span>
+    <span class="key"><span class="dot last"></span>Last, by design</span>
+  </div>
+
+  <div class="board">
+    <div class="mapcard">
+      <div class="scroller">
+        <svg class="map" id="map" role="img" aria-label="Dependency map of the open and shipped issues, drawn as a transit network"></svg>
+      </div>
+      <p class="hint">Click a station to inspect it · drag sideways to pan</p>
+    </div>
+
+    <aside class="panel" id="panel" aria-live="polite"></aside>
+  </div>
+
+  <section class="order">
+    <h2>What I would build next</h2>
+    <p>Ordered by what each one unblocks, not by size.</p>
+    <ol class="steps" id="steps"></ol>
+  </section>
+
+  <footer id="footer"></footer>
+</div>
+
+<script>
+// ---------------------------------------------------------------------------
+// EVERYTHING BELOW THE DATA BLOCK IS GENERIC. Edit only the data block.
+// One station = one real issue. One track = one dependency. See SKILL.md.
+// ---------------------------------------------------------------------------
+
+const REPO = "GitVex/generic-template";
+
+const META = {
+  eyebrow: "Stack · Owner/repo",
+  title: "Issue Network",
+  sub: "Every feature as a station, every dependency as a road. Built stations are filled in; surveyed ones are planned but unbuilt. Tracks run at 90° and 45° only.",
+  // Whatever counts here. Keep to five at most.
+  stats: [
+    { n: 2, of: "stations built" },
+    { n: 2, of: "surveyed" },
+    { n: 0, of: "merged PRs" }
+  ],
+  footer: "Statuses are from the open issues and merged pull requests as of <date>. Sizes are rough."
+};
+
+// Lane name -> the row its label is parked on, and its track colour
+// (--line-1 .. --line-5). Order top to bottom.
+const LANES = [
+  { row: 0, name: "Surface", color: "--line-4" },
+  { row: 1, name: "Core", color: "--line-1" }
+];
+
+// id = the real issue number. c = column (dependency depth), r = row.
+// s = shipped | review | next | planned | last. text may contain <code>.
+const NODES = [
+  { id: 1, c: 0, r: 1, name: "Example built", s: "shipped", lane: "Core",
+    text: "What was decided and why it was awkward — not a restatement of the title." },
+  { id: 2, c: 1, r: 1, name: "Example merged", s: "shipped", lane: "Core",
+    text: "A shipped station's text is written in the past tense, from the merged PR." },
+  { id: 3, c: 2, r: 1, name: "Example next", s: "next", lane: "Core",
+    text: "Exactly one station is <code>next</code>. It pulses, and the inspector opens on it." },
+  { id: 4, c: 1, r: 0, name: "Example surveyed", s: "planned", lane: "Surface",
+    text: "A surveyed station says what the open question is, not what the feature does." }
+];
+
+// a -> b means b is built on a. At most two edges into any station.
+// lane picks the track colour. sf: true routes the diagonal leg last.
+// chain: true is a lane's build order, not a dependency - drawn hairline.
+const EDGES = [
+  { a: 1, b: 2, lane: "Core" },
+  { a: 2, b: 3, lane: "Core" },
+  { a: 1, b: 4, lane: "Surface" }
+];
+
+// At most four, ordered by what each unblocks. n = issue number.
+const STEPS = [
+  { n: 3, t: "Example next", d: "Why this one first, in one line.", size: "small" }
+];
+
+// ---------------------------------------------------------------------------
+
+// grid -> pixels
+const CX = 155, CY = 112, X0 = 150, Y0 = 72;
+const px = (c) => X0 + c * CX;
+const py = (r) => Y0 + r * CY;
+
+const MAXC = Math.max(...NODES.map(n => n.c));
+const MAXR = Math.max(...NODES.map(n => n.r), ...LANES.map(l => l.row));
+const W = px(MAXC) + 150, H = py(MAXR) + 72;
+
+const byId = Object.fromEntries(NODES.map(n => [n.id, n]));
+const laneColor = Object.fromEntries(LANES.map(l => [l.name, l.color]));
+const pos = (id) => ({ x: px(byId[id].c), y: py(byId[id].r) });
+
+// Octilinear: one straight leg and one 45-degree leg, like a transit map.
+function octi(a, b, straightFirst) {
+  const dx = b.x - a.x, dy = b.y - a.y;
+  if (dx === 0 || dy === 0) return `${a.x},${a.y} ${b.x},${b.y}`;
+  const d = Math.min(Math.abs(dx), Math.abs(dy));
+  const sx = Math.sign(dx), sy = Math.sign(dy);
+  const m = straightFirst
+    ? { x: b.x - sx * d, y: b.y - sy * d }
+    : { x: a.x + sx * d, y: a.y + sy * d };
+  return `${a.x},${a.y} ${m.x},${m.y} ${b.x},${b.y}`;
+}
+
+const svgns = "http://www.w3.org/2000/svg";
+const el = (tag, attrs) => {
+  const n = document.createElementNS(svgns, tag);
+  for (const k in attrs) n.setAttribute(k, attrs[k]);
+  return n;
+};
+
+// ---- header ----
+document.getElementById("eyebrow").textContent = META.eyebrow;
+document.getElementById("title").textContent = META.title;
+document.getElementById("sub").textContent = META.sub;
+document.getElementById("stats").innerHTML = META.stats
+  .map(s => `<div class="stat"><b>${s.n}</b><span>${s.of}</span></div>`).join("");
+document.getElementById("footer").innerHTML = META.footer;
+
+// ---- map ----
+const map = document.getElementById("map");
+map.setAttribute("viewBox", `0 0 ${W} ${H}`);
+map.style.minWidth = Math.min(W, 1180) + "px";
+
+// faint grid, so the octilinear geometry reads as deliberate
+const g0 = el("g", { opacity: "0.9" });
+for (let c = 0; c <= MAXC; c++) g0.appendChild(el("line", { x1: px(c), y1: py(0) - 48, x2: px(c), y2: py(MAXR) + 48, stroke: "var(--grid)", "stroke-width": "1" }));
+for (let r = 0; r <= MAXR; r++) g0.appendChild(el("line", { x1: 140, y1: py(r), x2: W - 25, y2: py(r), stroke: "var(--grid)", "stroke-width": "1" }));
+map.appendChild(g0);
+
+// lane labels, parked at the left edge of each row
+const gl = el("g", {});
+LANES.forEach(l => {
+  const t = el("text", { x: 14, y: py(l.row), "dominant-baseline": "middle", class: "lane-label", fill: `var(${l.color})` });
+  t.textContent = l.name;
+  gl.appendChild(t);
+});
+map.appendChild(gl);
+
+// tracks. Solid only when both ends shipped: derived, so it cannot lie.
+const ge = el("g", {});
+EDGES.forEach(e => {
+  const built = byId[e.a].s === "shipped" && byId[e.b].s === "shipped";
+  ge.appendChild(el("polyline", {
+    class: "edge",
+    points: octi(pos(e.a), pos(e.b), e.sf),
+    stroke: `var(${laneColor[e.lane]})`,
+    "stroke-width": e.chain ? 1.5 : (built ? 5.5 : 3),
+    "stroke-dasharray": built && !e.chain ? "none" : "1 7",
+    opacity: e.chain ? "0.5" : (built ? "1" : "0.75")
+  }));
+});
+map.appendChild(ge);
+
+// stations
+const gn = el("g", {});
+NODES.forEach(n => {
+  const p = pos(n.id);
+  const col = `var(${laneColor[n.lane]})`;
+  const g = el("g", { class: "node-g", tabindex: "0", role: "button", "data-id": n.id,
+    "aria-label": `Issue ${n.id}, ${n.name}, ${n.s}` });
+
+  g.appendChild(el("circle", { class: "halo", cx: p.x, cy: p.y, r: 19 }));
+  if (n.s === "next") g.appendChild(el("circle", { class: "pulse", cx: p.x, cy: p.y, r: 16, fill: "none", stroke: "var(--copper)", "stroke-width": "2" }));
+
+  const ring = el("circle", { class: "ring", cx: p.x, cy: p.y, r: 11.5 });
+  if (n.s === "shipped") { ring.setAttribute("fill", col); ring.setAttribute("stroke", col); ring.setAttribute("stroke-width", "3"); }
+  else if (n.s === "review") { ring.setAttribute("fill", "var(--copper)"); ring.setAttribute("stroke", "var(--copper)"); ring.setAttribute("stroke-width", "3"); }
+  else if (n.s === "next") { ring.setAttribute("fill", "var(--panel)"); ring.setAttribute("stroke", "var(--copper)"); ring.setAttribute("stroke-width", "3.5"); }
+  else { ring.setAttribute("fill", "var(--panel)"); ring.setAttribute("stroke", "var(--ink-faint)"); ring.setAttribute("stroke-width", "2.5");
+         if (n.s === "last") ring.setAttribute("stroke-dasharray", "3 3"); }
+  g.appendChild(ring);
+
+  const num = el("text", { class: "n-num", x: p.x, y: p.y - 19 });
+  num.textContent = "#" + n.id;
+  g.appendChild(num);
+
+  const lab = el("text", { class: "n-label", x: p.x, y: p.y + 32 });
+  lab.textContent = n.name;
+  g.appendChild(lab);
+
+  g.addEventListener("click", () => select(n.id));
+  g.addEventListener("keydown", (ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); select(n.id); } });
+  gn.appendChild(g);
+});
+map.appendChild(gn);
+
+// ---- inspector ----
+const panel = document.getElementById("panel");
+const LABELS = { shipped: "Built &amp; merged", review: "Built, in review", next: "Next up", planned: "Surveyed", last: "Last, by design" };
+
+function related(id) {
+  return {
+    needs: EDGES.filter(e => e.b === id).map(e => e.a),
+    unlocks: EDGES.filter(e => e.a === id).map(e => e.b)
+  };
+}
+
+function select(id) {
+  const n = byId[id];
+  const { needs, unlocks } = related(id);
+  const chips = (ids) => ids.length
+    ? `<div class="chips">${ids.map(i => `<button class="chip" data-go="${i}">#${i} ${byId[i].name}</button>`).join("")}</div>`
+    : `<p class="body" style="margin:0">None.</p>`;
+
+  panel.innerHTML = `
+    <span class="p-status" data-s="${n.s}">${LABELS[n.s]}</span>
+    <h2>${n.name}</h2>
+    <p class="p-ref">Issue #${n.id} · ${n.lane} line</p>
+    <p class="body">${n.text}</p>
+    <div class="p-row"><h3>Built on</h3>${chips(needs)}</div>
+    <div class="p-row"><h3>Unlocks</h3>${chips(unlocks)}</div>
+    <a class="p-link" href="https://github.com/${REPO}/issues/${n.id}" target="_blank" rel="noopener">Open issue #${n.id} →</a>
+  `;
+  panel.querySelectorAll("[data-go]").forEach(b =>
+    b.addEventListener("click", () => select(Number(b.dataset.go))));
+
+  map.querySelectorAll(".node-g").forEach(g =>
+    g.classList.toggle("sel", Number(g.dataset.id) === id));
+}
+
+// ---- build order ----
+document.getElementById("steps").innerHTML = STEPS.map((s, i) => `
+  <li>
+    <span class="idx">${String(i + 1).padStart(2, "0")}</span>
+    <span class="what"><b>#${s.n} ${s.t}</b><span>${s.d}</span></span>
+    <span class="size">${s.size}</span>
+  </li>`).join("");
+document.querySelectorAll("ol.steps b").forEach((b, i) => {
+  b.style.cursor = "pointer";
+  b.addEventListener("click", () => {
+    select(STEPS[i].n);
+    map.scrollIntoView({ behavior: "smooth", block: "center" });
+  });
+});
+
+select((NODES.find(n => n.s === "next") || NODES[0]).id);
+</script>
+</body>
+</html>
