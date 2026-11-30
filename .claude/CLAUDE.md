@@ -6,6 +6,11 @@ Before filing an issue or moving one between milestones, read the rules in
 `docs/repo_rules.md` ("Issue Types", "Waves", "Branching"). Never edit that
 file. It also defines the branch names and the only labels that may exist.
 
+Branches start from the default branch GitHub reports
+(`gh repo view --json defaultBranchRef -q .defaultBranchRef.name`).
+<!-- FILL: if work happens on a branch other than GitHub's default, name it
+here; it overrides that lookup. Otherwise delete this comment. -->
+
 `docs/network.html` is the roadmap as a transit map: one station per issue, one
 track per dependency. The `network` skill draws and refreshes it; refresh it
 when a wave closes, since a stale dependency map is worse than none.

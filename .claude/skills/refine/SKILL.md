@@ -10,8 +10,8 @@ Ask the user at least 4 questions about the plan issue
 
 1. **Read the rules and the issue.**
    - `docs/repo_rules.md`, sections "Waves" and "Issue Types", plus any section that already covers this issue's topic (search for `#$ARGUMENTS`).
-   - `.github/ISSUE_TEMPLATE/work.md` for the body shape.
-   - `gh issue view $ARGUMENTS --comments --json title,body,labels,milestone,comments`
+   - `gh issue view $ARGUMENTS --json title,body,labels,milestone,comments`
+     (not `--comments`, which without a terminal drops the body).
    - Parent and sub-issues:
      `gh api graphql -F owner="{owner}" -F name="{repo}" -f query='query($owner:String!,$name:String!){repository(owner:$owner,name:$name){issue(number:$ARGUMENTS){parent{number title milestone{title}} subIssues(first:50){nodes{number title}}}}}'`
    - The code it touches, enough to write real Pointers and to know what
@@ -40,12 +40,14 @@ Ask the user at least 4 questions about the plan issue
      defined there. `needs migration` if it adds a migration file. `bug` for
      bugs. The name has a space, so quote it: `--add-label "needs migration"`.
 
-4. **Place it** (see Waves). Plan → Plans milestone. Bug → current Wave (lowest
-   open `Wave N`), or the Wave of the unshipped feature it's in. Feature or
-   chore → a Wave after everything it depends on, with fewer than 4 top-level
-   features and, if `needs migration`, no other migration; else the next Wave
-   with room. Sub-issues go in their parent's Wave. Never move anything into
-   or out of Bug Hell. Check a Wave's load with
+4. **Place it** (see Waves). Plan → no milestone; it isn't scheduled work
+   until it is refined into a Feat. Bug → current Wave (lowest open
+   `Wave N`), or the Wave of the unshipped feature it's in. Feat or Chore → a
+   Wave after everything it depends on. A top-level Feat also needs room: the
+   Wave holds fewer than five top-level Feats and, if this one is
+   `needs migration`, no other `needs migration` Feat; else the next Wave
+   with room. Chores, Bugs and sub-issues don't count towards the limit, and
+   sub-issues go in their parent's Wave. Check a Wave's load with
    `gh issue list --milestone "Wave N" --json number,title,labels`.
 
 5. **Show the user** the new title, body, labels and milestone as a diff
