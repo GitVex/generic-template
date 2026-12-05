@@ -42,7 +42,7 @@ Hold these, or the map stops being trustworthy:
 
 1. `gh repo view --json nameWithOwner` → `REPO`.
 2. `gh issue list --state all --limit 200 --json number,title,state,labels,milestone,body`
-   → one candidate station per issue. `type:plan` issues are `planned`;
+   → one candidate station per issue. `Plan:` issues are `planned`;
    anything `closed` with a merged PR is `shipped`; an open PR against it is
    `review`.
 3. `gh pr list --state merged --limit 100 --json number,title,body,mergedAt`
