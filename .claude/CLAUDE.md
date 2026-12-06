@@ -43,8 +43,30 @@ In repositories indexed by CodeGraph (a `.codegraph/` directory exists at the re
 - **Shell** (always works): `codegraph explore "<symbol names or question>"` prints the same output.
 
 If there is no `.codegraph/` directory, skip CodeGraph entirely — indexing is the user's decision.
-At the start of a new project or if implementing this in an existing one, ask the user first if they want to setup and index for codegraph.. If they decline, record in ./codegraph_permit with a "PERMITTED=TRUE", if declined write FALSE. If the file is empty you may ask the user.
 <!-- CODEGRAPH_END -->
+
+## CodeGraph setup
+
+`.claude/codegraph_permit` holds the user's answer for this repo on this
+machine: `PERMITTED=TRUE` or `PERMITTED=FALSE`. It is git-ignored, so every
+clone decides for itself. Read it at the start of a session:
+
+- **Missing or empty:** check whether CodeGraph is installed
+  (`command -v codegraph`), then ask the user whether to index this repo with
+  it, saying whether that also means installing it. Create the file with
+  their answer.
+- **`PERMITTED=FALSE`:** leave CodeGraph alone and don't ask again.
+- **`PERMITTED=TRUE`:** do whichever of these steps are still missing:
+  1. Install, if `codegraph` is not on PATH:
+     `npm install -g @colbymchenry/codegraph`.
+  2. Register the MCP server for this repo, if `claude mcp list` doesn't show
+     it: `claude mcp add codegraph --scope local -- codegraph serve --mcp`.
+     On native Windows, use `-- cmd /c codegraph serve --mcp` instead, because
+     a spawned npm shim needs a shell. From Git Bash, prefix the command with
+     `MSYS_NO_PATHCONV=1`, or `/c` is rewritten to `C:/`.
+  3. Index, if there is no `.codegraph/`: `codegraph init -i`. If it waits for
+     input, have the user run `! codegraph init -i`.
+  4. Tell the user to restart Claude Code so the MCP server loads.
 
 ## Multi-Agent workloads
 When the user asks to paralellize workloads across sub-agents, you may follow the repo rules in a way that makes each agent open a branch and worktree on their own. After every agent reports back, create a new branch from main which merges all the sub-agent-branches locally. The name of that branch is "<issue nr.1>-<issue nr.2>-<etc.>-<ask user for a branch title>". This branch doesnt need an issue to be merged to, though the PR should still close all mentioned issues in the branch title.
