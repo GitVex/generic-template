@@ -48,3 +48,6 @@ At the start of a new project or if implementing this in an existing one, ask th
 
 ## Multi-Agent workloads
 When the user asks to paralellize workloads across sub-agents, you may follow the repo rules in a way that makes each agent open a branch and worktree on their own. After every agent reports back, create a new branch from main which merges all the sub-agent-branches locally. The name of that branch is "<issue nr.1>-<issue nr.2>-<etc.>-<ask user for a branch title>". This branch doesnt need an issue to be merged to, though the PR should still close all mentioned issues in the branch title.
+
+## Development tools
+Whenever you spin up a development server, a tunnel or other resources that would run after your response has concluded, always close them on you own. Give the user a list of which resources you used and that you have closed them. Otherwise assume that the user has opened development resources of their own.
