@@ -43,3 +43,7 @@ The available label families are:
 
 # PRs/MRs
 Only the maintainer merges PRs. A PR is opened only at the maintainer's request (an agent may suggest one), and its link is reported back.
+
+# Hotfixes
+Sometimes fixes and changes are small or very urgent. Those are called hotfixes. They need no issue or branch attached to them and can be pushed directly to their destination branch. Before choosing to declare something a hotfix, there should be some consideration if this can't be defered to a Bug, Chore or Feat issue.
+Hotfix are committed of in the form of "hotfix/<title>"
