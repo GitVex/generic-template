@@ -21,7 +21,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "command -v codegraph >/dev/null 2>&1 && codegraph prompt-hook || true"
+            "command": "grep -q '^CODEGRAPH_PERMIT=TRUE' \"$CLAUDE_PROJECT_DIR/.agents/FLAGS\" 2>/dev/null && command -v codegraph >/dev/null 2>&1 && codegraph prompt-hook || true"
           }
         ]
       }

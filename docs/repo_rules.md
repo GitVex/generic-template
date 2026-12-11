@@ -2,16 +2,35 @@ This file is maintained by hand. Agents read it and may not change it.
 
 # Issue Types
 Every issue title has the form `<Type>: <Title>`.
-- Feat: A complete feature description. A Feat carries a description and acceptance criteria, and has no open questions; an issue that still has them is a Plan. A Feat may also carry:
-  - Context
-  - Depends on
-  - Blocks
-  - Pointer (points to related files)
-- Chore: A Chore reworks or extends a feature that already exists, and may mention the issue it relates to.
-- Bug: A Bug fixes a defect in the codebase.
+- Feat: A complete feature description with no open questions. Headings:
+  - Required:
+    - Description 
+    - Acceptance criteria
+  - Optional:
+    - Context
+    - Pointer (points to related files)
+    - Blocks
+    - Depends on (Requires `Blocks` in referred issue)
+- Chore: A Chore reworks or extends a feature that already exists, and may mention the issue it relates to. Chores have the same heading structure as Feats.
+- Bug: A Bug fixes a defect in the codebase. Headings:
+  - Required:
+    - Description
+    - Replication Steps
+    - Expected Behavior
+  - Optional:
+    - Environment
+    - Evidence
+    - Cause
+    - Pointer (points to related files)
+    - Blocks
+    - Depends on (Requires `Blocks` in referred issue)
 - Plan: A Plan is a placeholder for a future feature, usually just a title and a short description.
 
+An issue that still has open questions is always a Plan.
 A chore changes how something the user can already do works. Anything that adds a capability, a stored field or setting, or a migration is a feat.
+
+## Hotfixes
+Sometimes fixes and changes are small or very urgent. Those are called hotfixes. They need no issue or branch attached to them and can be pushed directly to their destination branch. Before choosing to declare something a hotfix, there should be some consideration if this can't be deferred to a Bug, Chore or Feat issue. Hotfixes are committed with type "hotfix".
 
 ## Sub-issues
 A Feat whose scope is large or broad is split into sub-issues. Sub-issues carry a type prefix like any other issue, and are exempt from wave limits.
@@ -33,8 +52,7 @@ The available label families are:
 - `pipeline:*`, for data work
 
 # Waves
-A wave is a work package, tracked with GitHub Milestones. A wave holds at most five Feats, and at most one of them is labelled `needs migration`.
-Chore issues and Bug issues are not counted towards the wave limit. Sub-issues, of any kind, are not counted towards the wave limit.
+A wave is a work package named `Wave W`. The tracker records membership however it can (milestone, iteration, label), as long as `wave-load` can list a wave's issues and the lowest open wave can be found. A wave holds at most five Feats, and at most one of them is labelled `needs migration`.
 
 # Branching
 Every branch starts from the default branch (`main`, `master` or whatever the repo uses) and belongs to exactly one issue. A branch is named `feat/`, `fix/` or `chore/` after its issue's type, followed by the issue number and title, e.g. `feat/12-user-login`.
@@ -49,13 +67,28 @@ The type follows the type of the issue the branch belongs to:
 - Bug → `fix`
 - Chore → `chore`
 A Plan is never committed against; it becomes a Feat first. A sub-issue's commits take the sub-issue's type, not its parent's.
+Additional types:
+- `hotfix`: defined in `Issue Types` > `Hotfixes`
 
 The scope names the part of the codebase the commit changes. The scopes are the repo's `area:*` labels without their prefix, plus `docs` for a change that touches only documentation. A commit that spans several scopes lists them comma-separated, e.g. `feat(dashboard,pipeline): …`. A repo that has not adopted `area:*` leaves the scope out.
 
-The issue number is required and closes the description. On a sub-issue's branch it is the sub-issue's number. Merge commits that GitHub writes keep their default message; a merge made locally is a `chore` that names its source and target, e.g. `chore: merge generic-template into main`.
+The issue number is required and closes the description. On a sub-issue's branch it is the sub-issue's number. Merge commits that the host writes keep their default message; a merge made locally is a `chore` that names its source and target, e.g. `chore: merge generic-template into main`. Hotfix commits are exempt from the issue number requirement, as they might not have an issue attached.
 
 # PRs/MRs
 Only the maintainer merges PRs. A PR is opened only at the maintainer's request (an agent may suggest one), and its link is reported back.
 
-# Hotfixes
-Sometimes fixes and changes are small or very urgent. Those are called hotfixes. They need no issue or branch attached to them and can be pushed directly to their destination branch. Before choosing to declare something a hotfix, there should be some consideration if this can't be defered to a Bug, Chore or Feat issue. Hotfix are committed with type "hotfix".
+# Tracker
+Skills and instructions refer to the issue tracker through the operations below, using whatever access the harness has (CLI, MCP server, API) to carry them out. 
+
+> Tracker operations are strictly limited to the repos registered in `git remote`.
+
+Required functions for the host tracker are issues, labels and a way to group issues into waves. If there is no parent/child relationship available, soft-linking through `Part of #P` at the top of the issue body is required.
+
+- default-branch: the branch new work starts from.
+- view-issue I: title, body, labels, wave and all comments. A later maintainer comment overrides the body.
+- issue-family P: the parent and sub-issues of P. If the tracker has no such links, `Part of #P.` in the body is the parent link.
+- list-issues: every issue, open and closed, with number, title, state, labels, wave and body.
+- wave-load W: the issues in wave W.
+- edit-issue I: change title, body, labels and wave.
+
+The required tracker features can be ignored if `IGNORE_TRACKER_REQUIREMENTS` in `.agents/FLAGS` is set to `TRUE`.

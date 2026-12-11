@@ -1,1 +1,3 @@
-.claude/codegraph_permit
+.agents/FLAGS
+.claude/settings.local.json
+.codegraph/
