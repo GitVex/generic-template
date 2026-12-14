@@ -26,14 +26,14 @@ Every issue title has the form `<Type>: <Title>`.
     - Depends on (Requires `Blocks` in referred issue)
 - Plan: A Plan is a placeholder for a future feature, usually just a title and a short description.
 
-An issue that still has open questions is always a Plan.
+An issue that still has open questions is always a Plan. Open questions are numbered Q1, Q2, ... per issue; IDs are never reused or renumbered, and an answered question stays with its answer noted.
 A chore changes how something the user can already do works. Anything that adds a capability, a stored field or setting, or a migration is a feat.
 
 ## Hotfixes
 Sometimes fixes and changes are small or very urgent. Those are called hotfixes. They need no issue or branch attached to them and can be pushed directly to their destination branch. Before choosing to declare something a hotfix, there should be some consideration if this can't be deferred to a Bug, Chore or Feat issue. Hotfixes are committed with type "hotfix".
 
 ## Sub-issues
-A Feat whose scope is large or broad is split into sub-issues. Sub-issues carry a type prefix like any other issue, and are exempt from wave limits.
+A Feat whose scope is large or broad is split into sub-issues. Sub-issues carry a type prefix like any other issue, and are exempt from wave limits. Each sub-issue except the first lists the earlier sibling(s) it builds on under Depends on; siblings that can be built in parallel depend on the same earlier sibling.
 
 # Issue Labels
 The repo's labels are exactly the ones listed here, plus those of any adopted family.
