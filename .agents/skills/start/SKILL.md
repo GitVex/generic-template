@@ -12,7 +12,8 @@ Chore's `Acceptance criteria`, or a Bug's `Expected Behavior`.
 
 1. **Read it, fresh, even if it was read earlier in the session.**
    `view-issue N`. Comments can change the scope: treat a later comment from
-   the maintainer as overriding the body. Then its parent and sub-issues
+   the maintainer as overriding the body. A comment answering an open
+   question references it by ID (e.g. "Q2: ..."). Then its parent and sub-issues
    (`issue-family N`), everything it links, the `docs/*.md` pages it touches,
    and the sections of `docs/repo_rules.md` the steps below check against
    ("Issue Types", "Waves", "Branching", "Commits", "Tracker").
@@ -20,8 +21,8 @@ Chore's `Acceptance criteria`, or a Bug's `Expected Behavior`.
 2. **Gate.** Stop and tell the user, rather than start, if:
    - it's a `Plan:`, or is missing a heading "Issue Types" requires for its
      type → suggest the `refine` skill for issue N;
-   - it has open questions that block code;
-   - an issue under `Depends on` is still open;
+   - it has open questions that block code (a `Q` ID with no answer);
+   - an issue under `Depends on`, sibling sub-issues included, is still open;
    - it isn't in the current wave (the lowest open `Wave W`): ask before
      going ahead.
 

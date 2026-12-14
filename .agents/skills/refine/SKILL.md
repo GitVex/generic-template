@@ -56,13 +56,17 @@ operations (`view-issue`, `issue-family`, ...) are defined in "Tracker" in
      - `## Depends on`: only for each `#M` that must ship before this one can
        start, never for "related". Every `Depends on #M` needs a matching
        `Blocks #N` in `#M`; add it there with `edit-issue M` if it's missing.
+       A sub-issue other than the first in its parent's build order names the
+       sibling(s) it builds on here; siblings that can be built in parallel
+       depend on the same earlier sibling (or on none, if they come first).
      - `## Blocks`: never write it on your own initiative. It only appears as
        the matching side of another issue's `Depends on`.
      - If a heading would hold *None*, *N/A*, or a restatement of another
        heading, leave it out. No headings beyond those "Issue Types" lists
        for the type.
    - Body for a Plan: a short description, and the open questions that block
-     it.
+     it. Number them `Q1`, `Q2`, ... within the issue. IDs are never reused or
+     renumbered; an answered question stays, with its answer noted.
    - Parent: if the tracker links parents and sub-issues, set the link to
      `#P`. If it doesn't, the body starts with `Part of #P.`
    - Keep the author's decisions and wording where they're fine. Mark

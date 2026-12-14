@@ -13,7 +13,7 @@ here; it overrides that lookup. Otherwise delete this comment. -->
 
 "Tracker" in `docs/repo_rules.md` defines the tracker operations
 (`view-issue`, `list-issues`, ...) that skills and instructions name. Carry
-them out with whatever access you have (CLI, MCP server, API).
+them out with the access `TRACKER_ACCESS` in `.agents/FLAGS` names.
 
 A typical issue body is just its required headings. Treat these as the norm
 and the optional headings as exceptions. A Feat (a Chore looks the same):
@@ -83,8 +83,9 @@ If there is no `.codegraph/` directory, skip CodeGraph entirely — indexing is 
 ## Flags
 
 `.agents/FLAGS` holds the user's answers for this repo on this machine, one
-`KEY=TRUE` or `KEY=FALSE` per line. It is git-ignored, so every clone decides
-for itself. Read it at the start of a session. If it doesn't exist, copy
+`KEY=value` per line. It is git-ignored, so every clone decides
+for itself. Values are `TRUE`/`FALSE` unless a flag below says otherwise.
+Read it at the start of a session. If it doesn't exist, copy
 `.agents/FLAGS.example` to it first. A flag that is missing or blank has not
 been answered yet: ask the question below when it first matters, write the
 answer, and never ask again.
@@ -98,6 +99,10 @@ answer, and never ask again.
   configuration — for Claude Code, `.claude/settings.local.json` with
   `"enabledPlugins": { "ponytail@ponytail": false }`, merged into what is
   already there — and don't rely on or mention them again.
+- **`HARNESS`:** the agent harness in use, e.g. `claude-code`.
+- **`TRACKER`:** the issue tracker: `github`, `gitlab` or `azure`.
+- **`TRACKER_ACCESS`:** how to reach it: a CLI (`gh`, `glab`, `az`), `api`,
+  or the name of an MCP server.
 - **`IGNORE_TRACKER_REQUIREMENTS`:** "Tracker" in `docs/repo_rules.md`
   lists the features the tracker must have. When the repo's tracker lacks
   one, say which one and ask whether to proceed anyway. Yes: `TRUE`, and
@@ -150,3 +155,9 @@ would keep running after your response ends, close it yourself before you
 finish. List for the user which resources you started and that you closed
 them. Otherwise assume that any running development resources are the user's
 own.
+
+Dev servers always listen on `localhost` with a port from 3000-3009; take
+the first free one. `scripts/tailnet-serve.sh on` (run by the user, never by
+you) serves that band on the tailnet, and the serve persists across reboots.
+Don't bind `0.0.0.0`: it can clash with Tailscale holding the same port on
+the tailnet address.
